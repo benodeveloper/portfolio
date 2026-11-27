@@ -6,17 +6,37 @@ tags: [React Native, TypeScript, Java, Offline First]
 draft: true
 ---
 
-Offline-first feels easy right up to the moment two people change the same truth.
+## First, the world this happens in
 
-Picture this. A field worker is in a building with no signal. They tap **Accept** on a mission that was just assigned to them. At the same moment, a dispatcher cancels that mission from the web dashboard. Ten minutes later the worker walks back into coverage, the app syncs, and the server replies:
+Before the code, here is the setup — the bug only makes sense once you know who is holding the phone.
+
+The product is a field-service app. Think of a company that sends technicians or agents out to do jobs in the field:
+
+- A **mission** is one job: an address, a set of steps to complete (a photo, a QR scan, a signature, a note), and a status such as `ASSIGNED`, `IN_PROGRESS` or `DONE`.
+- A **worker** is the person doing the job. They use a React Native app on their phone, often with no reliable signal — basements, warehouses, remote sites.
+- A **dispatcher** is the person in the office. They use a web dashboard to assign missions, change priorities, and sometimes cancel a job while the worker is already on the way.
+- A **sync** is what happens when the phone gets coverage back: the actions the worker took offline are sent to the server, and the server sends back the current truth.
+
+Underneath it all there is one Java API that owns mission state, and a SQLite database on the phone that holds a local copy of the missions plus a queue of actions waiting to be sent.
+
+That last part is the tricky bit. The worker and the dispatcher can change the same mission at the same time, with no idea what the other person just did.
+
+## The moment things go wrong
+
+Offline-first feels easy right up to that moment.
+
+Picture this. A worker is inside a building with no signal. They tap **Accept** on a mission that was just assigned to them. At the same moment, the dispatcher cancels that mission from the dashboard. Ten minutes later the worker walks back into coverage, the app syncs, and the server replies:
 
 `409 MISSION_INVALID_TRANSITION` — `currentStatus: CANCELLED`
 
-Now what do you show the worker?
+Now what do you show the worker? The obvious move is to treat that 409 like any other failed request and retry it. That loops forever, because the mission will never become acceptable again. The other obvious move is optimistic UI: mark it accepted locally and let the next sync sort it out. That is worse — you have just told someone they have a job they no longer have.
 
-The obvious move is to treat that 409 like any other failed request and retry it. That loops forever, because the mission will never become acceptable again. The other obvious move is optimistic UI: mark it accepted locally and let the next sync sort it out. That is worse — you have just told someone they have a job they no longer have.
+This post is about how we handled it: a durable queue on the phone, a refusal that is recorded instead of retried, and a sentence on screen that the backend can honestly stand behind. Along the way I will show the four rules that came out of it:
 
-This is the story of how we handled that case in a React Native app with a SQLite action queue and a Java backend. The short version: we deleted the fast path, separated "the network failed" from "the server said no", and made the refusal a first-class thing the worker has to acknowledge.
+1. The server's status is the only status.
+2. Retry what might work; record what cannot.
+3. Contain a refusal to one mission, not the whole app.
+4. Say it in human words — and make the backend keep the promise.
 
 ## The one rule that made everything else simple
 
