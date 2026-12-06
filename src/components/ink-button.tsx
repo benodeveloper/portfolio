@@ -23,7 +23,7 @@ export default function InkButton({ variant = "light", className, onPointerEnter
     onPointerEnter?.(e);
   };
 
-  const external = typeof href === "string" && /^(https?:|mailto:)/.test(href);
+  const external = typeof href === "string" && /^https?:/.test(href);
 
   return (
     <Link
