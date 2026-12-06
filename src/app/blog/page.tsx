@@ -5,14 +5,14 @@ import InkButton from "@/components/ink-button";
 import Reveal from "@/components/reveal";
 import SectionHead from "@/components/section-head";
 import { formatDate, getPosts } from "@/lib/content";
-import { ogImage, site } from "@/lib/site";
+import { feedAlternate, ogImage, site } from "@/lib/site";
 
-const description = "Notes on building web platforms, product engineering and the craft of shipping software.";
+const description = site.blogDescription;
 
 export const metadata: Metadata = {
   title: "Blog",
   description,
-  alternates: { canonical: "/blog" },
+  alternates: { canonical: "/blog", types: feedAlternate },
   openGraph: { images: [ogImage], title: "Blog", description, url: "/blog" },
 };
 
@@ -49,9 +49,13 @@ export default function BlogPage() {
           <div className="card p-6 h-full">
             <p className="font-display text-xl font-bold">Follow along</p>
             <p className="mt-3 text-sm leading-relaxed">
-              New work lands on GitHub first. Follow along there or reach out if you want to compare notes.
+              Subscribe to the RSS feed to get new posts in your reader, or follow new work on GitHub.
             </p>
-            <InkButton href={site.github} variant="light" className="mt-6">GitHub</InkButton>
+            <div className="mt-6 flex flex-wrap gap-5">
+              {/* a plain link: the feed is a route handler, not a page, so client-side navigation doesn't apply */}
+              <a href={site.feed} className="btn btn-light">RSS feed</a>
+              <InkButton href={site.github} variant="light">GitHub</InkButton>
+            </div>
           </div>
         </Reveal>
         <Reveal delay={0.1}>

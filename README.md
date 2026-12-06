@@ -38,8 +38,11 @@ halftone dot shading, hand-drawn outlines and small animated doodles. No colours
 - **Mobile menu** — full-screen menu that grows out of the burger button, with focus trapping,
   Escape to close and focus restore.
 - **Animations** — ink "bleed" heading, brush underline, scroll reveals, a comic "pop" on every click.
+  With *reduce motion* turned on in the OS, everything appears at once and the click pop is skipped.
+- **RSS feed** — `/feed.xml`, built from the blog posts at build time and linked from the blog pages.
+- **404 page** — `src/app/not-found.tsx`, in the same ink style.
 - **SEO** — page titles, descriptions, canonical URLs, Open Graph / Twitter cards, JSON-LD,
-  `sitemap.xml` and `robots.txt`.
+  `sitemap.xml`, `robots.txt` and an RSS feed.
 
 ## Tech stack
 

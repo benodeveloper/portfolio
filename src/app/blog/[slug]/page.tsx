@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import CtaBox from "@/components/cta-box";
 import JsonLd from "@/components/json-ld";
 import { absoluteUrl, formatDate, getPost, getPosts } from "@/lib/content";
-import { ogImage, site } from "@/lib/site";
+import { feedAlternate, ogImage, site } from "@/lib/site";
 
 export const dynamicParams = false;
 
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): P
     title: post.title,
     description: post.description,
     keywords: post.tags,
-    alternates: { canonical: url },
+    alternates: { canonical: url, types: feedAlternate },
     openGraph: {
       images: [image],
       type: "article",

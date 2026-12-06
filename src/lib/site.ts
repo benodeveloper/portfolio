@@ -12,7 +12,12 @@ export const site = {
   linkedin: "https://www.linkedin.com/in/benodeveloper/",
   // the PDF itself lives in /private and is only served after a reCAPTCHA check on this page
   resume: "/resume",
+  feed: "/feed.xml",
+  blogDescription: "Notes on building web platforms, product engineering and the craft of shipping software.",
 } as const;
+
+/** Lets feed readers discover the blog feed from a page. Pages that set `alternates` must include it. */
+export const feedAlternate = { "application/rss+xml": [{ url: site.feed, title: `${site.name} | Blog` }] };
 
 export const navLinks = [
   { href: "/", label: "Home" },
