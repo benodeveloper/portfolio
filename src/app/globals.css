@@ -512,35 +512,50 @@ body {
   .btn { padding: 0.7rem 1.3rem; }
 }
 
-/* @media (prefers-reduced-motion: reduce) { */
-/*   *, */
-/*   *::before, */
-/*   *::after { */
-/*     scroll-behavior: auto !important; */
-/*     animation-duration: 0.01ms !important; */
-/*     animation-iteration-count: 1 !important; */
-/*     transition-duration: 0.01ms !important; */
-/*   } */
-/**/
-/*   .blob, */
-/*   .logo .blot { */
-/*     animation: none; */
-/*   } */
-/**/
-/*   .bleed, */
-/*   .soak, */
-/*   .polaroid, */
-/*   .splat, */
-/*   .btn-pop { */
-/*     opacity: 1; */
-/*     filter: none; */
-/*     transform: none; */
-/*   } */
-/**/
-/*   .brush path { */
-/*     stroke-dashoffset: 0; */
-/*   } */
-/* } */
+/* Reduced motion: no looping, drifting or bouncing. Entrance animations jump straight to their
+   end state (they all fill forwards), delays are dropped so nothing sits invisible, and content
+   that starts hidden is shown outright. `html` raises specificity above rules defined later on. */
+@media (prefers-reduced-motion: reduce) {
+  html *,
+  html *::before,
+  html *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+
+  html .blob,
+  html .shade,
+  html .bob,
+  html .doodle,
+  html .logo .blot,
+  html .canvas-sway {
+    animation-name: none !important;
+  }
+
+  html .bleed,
+  html .soak,
+  html .btn-pop,
+  html .polaroid,
+  html .splat,
+  html .reveal {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+
+  html .brush path,
+  html .doodle path,
+  html .doodle circle {
+    stroke-dashoffset: 0;
+  }
+
+  /* the comic pop on click is skipped in click-splat.tsx; hide any that slip through */
+  html .click-burst { display: none; }
+}
 
 /* ============================================
    PAGES — section heads, cards, chips, timeline, posts, markdown, forms

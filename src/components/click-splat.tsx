@@ -15,7 +15,9 @@ export default function ClickSplat() {
   const [bursts, setBursts] = useState<Burst[]>([]);
 
   useEffect(() => {
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const onClick = (e: MouseEvent) => {
+      if (reducedMotion.matches) return;
       const id = nextId++;
       const count = 7 + Math.floor(Math.random() * 3);
       const burst: Burst = {
