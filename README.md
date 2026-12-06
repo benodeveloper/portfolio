@@ -73,8 +73,7 @@ npm run dev                  # http://localhost:3000
 | `npm run build` | Production build. Also validates every MDX file's frontmatter. |
 | `npm run start` | Serve the production build. |
 | `npm run lint`  | ESLint. |
-
-Type-check without building: `npx tsc --noEmit`.
+| `npm run typecheck` | Type-check without building. Runs `next typegen` first, because route types such as `PageProps` are generated into `.next/types`. |
 
 ## Environment variables
 
