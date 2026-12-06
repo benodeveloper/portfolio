@@ -59,7 +59,7 @@ halftone dot shading, hand-drawn outlines and small animated doodles. No colours
 
 ## Getting started
 
-Requirements: **Node.js 20.9 or newer** and npm.
+Requirements: **Node.js 26** (see `.nvmrc`; CI uses the same version) and npm.
 
 ```bash
 npm install
