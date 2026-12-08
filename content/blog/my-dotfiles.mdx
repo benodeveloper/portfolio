@@ -1,0 +1,183 @@
+---
+title: "My Dotfiles: One Repository for Arch, Ubuntu and macOS"
+description: "How I keep my shell, tmux, terminals and Neovim in one Git repository with GNU Stow, and the small fish functions and scripts I use every day."
+date: 2026-12-08
+tags: [Dotfiles, Linux, Fish, tmux, Developer Tools]
+draft: true
+---
+
+I work on three systems: Arch Linux, Ubuntu inside WSL, and macOS. For a long time each one had its own slightly different setup, and every time I changed something useful on one machine, the other two fell behind.
+
+Now all of it lives in one repository: [github.com/benodeveloper/dotfiles](https://github.com/benodeveloper/dotfiles). This post walks through how it is organized and what is inside. The Neovim part is big enough to have [its own post](/blog/my-neovim-configuration).
+
+## What Is in It
+
+| Package     | What it configures                                   | Linked to           |
+| ----------- | ---------------------------------------------------- | ------------------- |
+| `nvim`      | Neovim: lazy-loaded LSP, Treesitter, debugging       | `~/.config/nvim`    |
+| `fish`      | Fish shell: abbreviations, functions, theme, plugins | `~/.config/fish`    |
+| `tmux`      | tmux with Vim-style keys                             | `~/.tmux.conf`      |
+| `ghostty`   | Ghostty terminal and themes                          | `~/.config/ghostty` |
+| `alacritty` | Alacritty terminal                                   | `~/.config/alacritty` |
+| `wezterm`   | WezTerm terminal                                     | `~/.wezterm.lua`    |
+| `scripts/`  | Stand-alone helper scripts                           | anywhere on `$PATH` |
+
+## GNU Stow: Symlinks without a Script
+
+Most dotfiles repositories come with an install script that copies or links files into place. I use [GNU Stow](https://www.gnu.org/software/stow/) instead, which does exactly that job and nothing else.
+
+The idea is simple. Each top-level folder is a *package*, and inside it the files sit at the same path they should have relative to your home directory:
+
+```text
+dotfiles/
+├── nvim/.config/nvim/init.lua
+├── fish/.config/fish/config.fish
+└── tmux/.tmux.conf
+```
+
+Running `stow nvim` from the repository creates a symlink `~/.config/nvim` pointing into it. The real files stay in Git, and any edit I make in `~/.config` is already an edit in the repository.
+
+```bash
+git clone https://github.com/benodeveloper/dotfiles.git ~/dotfiles
+cd ~/dotfiles
+stow nvim fish tmux ghostty   # link the packages you want
+stow -n -v nvim               # preview what would be linked
+stow -D tmux                  # remove the links again
+```
+
+Every package is independent. On the Mac I link Ghostty; on the WSL machine I skip the terminals entirely. Someone who only likes my tmux config can take just that.
+
+## Machine-Specific Settings Stay Out of Git
+
+The hardest part of sharing a config across machines is the stuff that is *not* shared: SDK paths, an API key, the city I live in. Those go in one file that Git ignores, `~/.config/fish/config.local.fish`. It is sourced at the very end of `config.fish`, so it can override anything.
+
+The repository ships a `config.local.fish.example` to start from:
+
+```bash
+cp ~/.config/fish/config.local.fish.example ~/.config/fish/config.local.fish
+```
+
+The main config is also careful not to assume anything about the machine. Tool directories are only added to `PATH` if they exist, and integrations are only loaded when the tool is installed:
+
+```fish
+for dir in $HOME/.local/bin $HOME/.opencode/bin $HOME/.kilo/bin
+    test -d $dir; and fish_add_path $dir
+end
+
+if status is-interactive
+    type -q direnv; and direnv hook fish | source
+    type -q fzf; and fzf --fish 2>/dev/null | source
+end
+```
+
+That is why the same file works on Arch, Ubuntu and macOS without a single `if` on the operating system.
+
+## Fish
+
+I use [fish](https://fishshell.com) because it works well out of the box: autosuggestions, syntax highlighting and completions with no plugins. My config is mostly abbreviations and a handful of functions. Plugins are managed with [fisher](https://github.com/jorgebucaran/fisher) and listed in `fish_plugins` ([nvm.fish](https://github.com/jorgebucaran/nvm.fish) for Node versions and phpbrew for PHP).
+
+### Abbreviations
+
+Abbreviations are better than aliases for me because they expand in place: I type `gs`, press space, and see `git status` before running it. The shell history also stores the full command.
+
+```fish
+abbr -a e   nvim
+abbr -a ec  'nvim .'
+abbr -a gs  'git status'
+abbr -a gcm 'git commit -m '
+abbr -a gap 'git add -p'
+abbr -a gah 'git stash; and git pull --rebase; and git stash pop'
+```
+
+`gah` is the one I would miss most: stash my work, pull with rebase, and put my work back, in two keystrokes.
+
+If [eza](https://github.com/eza-community/eza) is installed, `ls` and friends expand to eza; if not, they fall back to plain `ls`. And `Ctrl+y` accepts the autosuggestion, the same key that accepts a completion in Vim.
+
+### Functions
+
+These are small tools I wrote for my own day, and I use some of them more than real programs:
+
+- **`search`** opens a web search from the terminal: `search arch linux`, `search youtube fish tutorial`, or `search -p ...` for a private window.
+- **`lookup`** is a dictionary lookup, a bit like Look Up on macOS. It tries [dictionaryapi.dev](https://dictionaryapi.dev) first, falls back to Wiktionary for phrases and other languages (`lookup -l de Haus`), and caches every answer in `~/.cache/lookup`.
+- **`say`** reads text out loud with [Piper](https://github.com/rhasspy/piper), and **`de_say`** speaks German and prints the English translation.
+- **`pray`** shows today's prayer times (or tomorrow's, or any date) from the [Aladhan API](https://aladhan.com). The city and country come from `config.local.fish`.
+- **`?`** shows the [tldr](https://tldr.sh) page for a command, and on Arch, `?` alone opens a fuzzy finder over every installed package.
+- **`!!`** re-runs the last command with `sudo`, for the many times I forget it.
+
+One function exists to protect me from myself. `rm` asks for confirmation before deleting, but only when I am typing in an interactive shell:
+
+```fish
+function rm --description 'rm that asks for confirmation in interactive shells'
+    # Scripts, plugins and pipelines get the plain command, so they never block on a prompt.
+    if not status is-interactive; or not isatty stdin; or test (count $argv) -eq 0
+        command rm $argv
+        return
+    end
+
+    echo "About to delete: $argv"
+    read -l -P 'Proceed with deletion? [y/N] ' confirm
+    switch $confirm
+        case y Y yes
+            command rm $argv
+        case '*'
+            echo 'Deletion aborted.'
+            return 1
+    end
+end
+```
+
+The first version of this function prompted everywhere, which meant scripts and plugins that called `rm` would hang waiting for an answer nobody would give. The `is-interactive` and `isatty` checks fixed that.
+
+## tmux
+
+I run Neovim inside tmux, so the two have to agree on keys. The tmux config is short:
+
+- **`Ctrl+t` is the prefix.** It is easier to reach than the default `Ctrl+b`.
+- **Vim keys everywhere:** `prefix h/j/k/l` moves between panes, `prefix H/J/K/L` resizes them, and copy mode uses `v` to select and `y` to copy.
+- **`prefix |` and `prefix -`** split the window, and the new pane opens in the current directory.
+- **`escape-time 0`**, so pressing `Esc` in Neovim is instant instead of waiting for tmux.
+
+Copying to the system clipboard needs a different tool on every platform, so the config checks which one exists, in order: `wl-copy` (Wayland), `xclip` (X11), `pbcopy` (macOS) and `clip.exe` (WSL). One file, four platforms.
+
+It also turns on `allow-passthrough` so that Neovim can draw images inside tmux using the Kitty graphics protocol.
+
+## Terminals
+
+I keep configs for three terminals, all using JetBrains Mono Nerd Font:
+
+- **[Ghostty](https://ghostty.org)** is fast, supports the Kitty graphics protocol for images, and on macOS has a quick terminal that drops down from the top of the screen on a global shortcut. The repository includes the two themes I switch between.
+- **[WezTerm](https://wezterm.org)** has a Kanagawa-style color scheme and is configured in Lua, which makes it feel like home after Neovim.
+- **[Alacritty](https://alacritty.org)** is the minimal fallback: a font, a size and two colors.
+
+## Scripts
+
+Two scripts are not stow packages; I install them onto my `PATH` on the machines that need them.
+
+**`make-vhost`** creates an Apache virtual host interactively, optionally with PHP-FPM, and adds the domain to `/etc/hosts`. It supports Arch, Debian/Ubuntu, Homebrew and MacPorts. Before reloading Apache it runs a config test, so a typo never takes the server down, and it refuses to silently overwrite an existing virtual host.
+
+**`vpn`** connects to free VPNBook OpenVPN servers, fetching the daily credentials for me. Profiles and credentials are stored in `/etc/vpn`, readable only by root.
+
+## Treating Dotfiles like a Project
+
+At some point I decided that if other people might use this repository, it should be maintained like any other open-source project. So it now has:
+
+- an MIT license
+- a `.editorconfig` and `stylua.toml`, so the Lua is always formatted the same way
+- a GitHub Actions workflow that checks the Lua formatting with StyLua, runs ShellCheck on the scripts, checks every fish file's syntax, and makes sure the Neovim config loads
+- issue forms for bugs and feature requests, a pull request template, a contributing guide and a security policy
+
+It sounds like a lot for a folder of config files, but it changed how I work on it. Commits are small and say what they change (`nvim: make gr instant`, `fish: safer rm override`), and when something breaks I can find exactly when it started.
+
+## Try It
+
+You do not need to take everything. Clone the repository and link only the packages you want:
+
+```bash
+git clone https://github.com/benodeveloper/dotfiles.git ~/dotfiles
+cd ~/dotfiles
+stow tmux
+```
+
+Back up your existing configs first, since Stow will not overwrite a real file. The [README](https://github.com/benodeveloper/dotfiles#readme) has the dependencies for each platform.
+
+If you keep your own dotfiles, I would love to see them. Taking ideas from other people's setups is how most of mine was built.

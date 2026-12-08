@@ -1,0 +1,251 @@
+---
+title: "My Neovim Configuration: Fast, Lazy and Aware of the Project"
+description: "How a year of learning Vim turned into my own Neovim config: lazy.nvim with no distribution, language servers that only start in the right project, debugging for five stacks, and a 45 ms startup."
+date: 2026-12-08
+tags: [Vim, Neovim, Lua, Developer Tools, Productivity]
+image: /images/blog/my-neovim-configuration.jpg
+imageWidth: 970
+imageHeight: 546
+imageAlt: "Meme: a man waiting at a computer captioned 'Over 1 year, the average Vim user saves 11 minutes in productivity', then a skeleton at the same computer captioned 'However, they lose 27 hours through evangelising Vim to non-users'"
+imageCredit: "Meme made with imgflip.com"
+draft: true
+---
+
+On December 1st, 2024, I created my first custom Neovim configuration. Two years later, Neovim is the only editor I open for work. This post is a tour of the configuration I use every day: what is in it, how it is organized, and the few ideas that make it feel fast.
+
+It lives in my [dotfiles repository](https://github.com/benodeveloper/dotfiles/tree/main/nvim/.config/nvim). I wrote a [separate post about the rest of the dotfiles](/blog/my-dotfiles) (the shell, tmux and terminals).
+
+## How It Started
+
+Late at night, instead of watching Netflix, I tend to watch tech content. One of my favorite creators is [Tsoding](https://www.youtube.com/@TsodingDaily). His coding style (fast, minimal, fully driven from the keyboard in Vim) always fascinated me. Eventually I told myself to stop watching and try it.
+
+My first attempt was the Vim extension in VS Code, and I hated it. It felt like pretending to use Vim inside another editor. So I installed real Vim and committed to it: no mouse, no excuses.
+
+The first week was chaos. Even quitting Vim felt like a boss fight. But I slowly started winning small battles: deleting text faster, jumping between words, saving and closing without searching how. After a few weeks the basics were in my fingers and I wanted more: real code intelligence, modern plugins, and a configuration written in a real programming language. That is what pulled me to [Neovim](https://neovim.io) and Lua.
+
+## From LazyVim to My Own Config
+
+My first Neovim setup was built on [LazyVim](https://www.lazyvim.org). It is a great distribution, and it taught me how a modern config is organized: plugin specs, event-based loading, one file per area. I recommend it to anyone starting out.
+
+But after a year I knew exactly which parts I used, and I wanted to understand every line that runs when Neovim starts. So I rewrote the configuration from scratch on plain [lazy.nvim](https://lazy.folke.io), with no distribution underneath. My goals were:
+
+- **Fast startup:** load almost nothing until it is needed
+- **Only what the project needs:** no Java server in a Laravel project, no Tailwind server where there is no Tailwind
+- **One set of keymaps** for every language
+- **Real debugging**, not just `dd($var)`
+
+## The Layout
+
+```text
+nvim/.config/nvim/
+├── init.lua
+├── lazy-lock.json          pinned plugin versions
+└── lua/
+    ├── config/             options, keymaps, autocmds, lazy.nvim bootstrap
+    ├── util/               project/stack detection, Laravel helpers
+    └── plugins/            one spec per area (ui, editor, git, lsp, format, ...)
+        └── lang/           stack-specific plugins (java, rust, flutter)
+```
+
+`init.lua` is eight lines. It sets the leader key to `Space` (it must be set before any plugin loads) and requires the four files in `config/`. Everything else is a plugin spec in `lua/plugins/`, one file per area.
+
+## Lazy by Default
+
+The most important line of the whole config is in the lazy.nvim setup: `defaults = { lazy = true }`. Every plugin is lazy unless its spec says otherwise, so every plugin needs a trigger: a key, a command, a file type or an event.
+
+```lua
+require("lazy").setup({
+  spec = {
+    { import = "plugins" },
+    { import = "plugins.lang" },
+  },
+  defaults = { lazy = true }, -- everything loads on demand unless a spec says otherwise
+  install = { colorscheme = { "onedark", "habamax" } },
+  checker = { enabled = false },
+  change_detection = { notify = false },
+  rocks = { enabled = false },
+  performance = {
+    rtp = {
+      disabled_plugins = { "gzip", "netrwPlugin", "tarPlugin", "tohtml", "tutor", "zipPlugin", "rplugin" },
+    },
+  },
+})
+```
+
+At startup only three things load: the colorscheme ([onedarkpro.nvim](https://github.com/olimorris/onedarkpro.nvim)), Treesitter, and a big-file guard from [snacks.nvim](https://github.com/folke/snacks.nvim). On my machine that is about 45 ms. Everything else waits.
+
+The nice side effect is that plugin keymaps live inside the plugin spec. Pressing the key is what loads the plugin:
+
+```lua
+{
+  "ibhagwan/fzf-lua",
+  cmd = "FzfLua",
+  keys = {
+    { "<leader>/", "<cmd>FzfLua files<cr>", desc = "Find files" },
+    { "<leader>,", "<cmd>FzfLua live_grep<cr>", desc = "Live grep" },
+    { "<leader><leader>", "<cmd>FzfLua buffers<cr>", desc = "Buffers" },
+  },
+}
+```
+
+One small trick I like: Mason installs language servers and formatters into its own folder, and normally you have to load Mason to put that folder on the `PATH`. Instead, `options.lua` adds it directly, so the tools are found without loading Mason at all:
+
+```lua
+local mason_bin = vim.fn.stdpath("data") .. "/mason/bin"
+if not vim.env.PATH:find(mason_bin, 1, true) then
+  vim.env.PATH = mason_bin .. ":" .. vim.env.PATH
+end
+```
+
+## Knowing Which Project I Am In
+
+I work on Laravel apps, Next.js sites, Spring Boot services, and some Rust and Flutter on the side. Loading support for all of them in every project would be slow and noisy. So `lua/util/project.lua` looks at the directory Neovim was started in and works out the stack:
+
+```lua
+local function find(markers)
+  return vim.fs.find(markers, { upward = true, path = vim.uv.cwd(), limit = 1 })[1]
+end
+
+M.is_laravel = memo("laravel", function() return find({ "artisan" }) end)
+
+M.is_spring = memo("spring", function()
+  local build = find({ "pom.xml", "build.gradle", "build.gradle.kts" })
+  return contains(build, "spring-boot") or contains(build, "org.springframework.boot")
+end)
+
+M.is_rust = memo("rust", function() return find({ "Cargo.toml" }) end)
+```
+
+Each check runs once and is cached. Stack-specific plugins then use it as a condition. The Spring Boot language server, for example, has `cond = is_spring`, so it never starts in a project that is not Spring Boot. In a Laravel project an `artisan` file is enough to turn on my Laravel helpers: an `:Artisan` command with a fuzzy picker over every artisan command, plus `<leader>lr` for `route:list`, `<leader>lt` for Tinker and `<leader>lm` for migrations.
+
+## Language Servers with Neovim's Built-in API
+
+Neovim 0.11 added `vim.lsp.config()` and `vim.lsp.enable()`, so I no longer call a `setup()` function for each server. I list the servers once and enable them all:
+
+```lua
+local servers = {
+  "lua_ls",
+  -- Laravel / PHP / Blade
+  "intelephense", "laravel_ls",
+  -- TypeScript / React / Next.js
+  "vtsls", "eslint", "tailwindcss", "html", "cssls", "jsonls", "emmet_language_server",
+  -- Config files
+  "yamlls", "taplo",
+  -- Python
+  "basedpyright", "ruff",
+  -- C / C++
+  "clangd",
+}
+
+vim.lsp.enable(servers)
+```
+
+Enabling a server does not start it. A server starts only when I open a file of its type inside a matching project root. So `tailwindcss` only runs in projects with a Tailwind config, `eslint` only where there is an ESLint config, and `laravel_ls` only next to an `artisan` file. Java and Rust are handled by their own plugins ([nvim-jdtls](https://github.com/mfussenegger/nvim-jdtls) with Lombok support and [rustaceanvim](https://github.com/mrcjkb/rustaceanvim) running clippy), and they only load for their own file types.
+
+Per-server settings go through `vim.lsp.config()`. Two examples I find useful:
+
+- **Python** uses the project's `.venv` automatically: before basedpyright starts, it looks for `.venv/bin/python` or `venv/bin/python` in the project root.
+- **JSON and YAML** files get schemas from [SchemaStore](https://www.schemastore.org) through [SchemaStore.nvim](https://github.com/b0o/SchemaStore.nvim). That means completion and validation in `package.json`, `composer.json`, `tsconfig.json`, `docker-compose.yml`, GitHub Actions workflows and hundreds of other config files.
+
+All the tools (30 packages: language servers, debug adapters and formatters) are installed by [mason-tool-installer.nvim](https://github.com/WhoIsSethDaniel/mason-tool-installer.nvim) three seconds after startup, in the background. On a new machine I clone the repo, open Neovim, and everything installs itself.
+
+## Completion and Formatting
+
+Completion is [blink.cmp](https://github.com/Saghen/blink.cmp) with its prebuilt Rust fuzzy matcher. It loads on the first `InsertEnter`. `Enter` accepts, `Ctrl-Space` opens the menu, and documentation shows after 200 ms.
+
+Formatting is [conform.nvim](https://github.com/stevearc/conform.nvim), behind `<leader>f`, with one formatter per file type:
+
+```lua
+formatters_by_ft = {
+  php = { "pint" },
+  blade = { "blade-formatter" },
+  typescript = { "prettierd", "prettier", stop_after_first = true },
+  java = { "google-java-format" },
+  rust = { "rustfmt" },
+  python = { "ruff_organize_imports", "ruff_format" },
+  lua = { "stylua" },
+}
+```
+
+I do not format on save. I like to choose when a file changes, so a format is always a separate, deliberate step.
+
+## Debugging Five Stacks
+
+For a long time I kept VS Code installed just for the debugger. Now [nvim-dap](https://github.com/mfussenegger/nvim-dap) covers everything, with a UI that opens when a session starts and closes when it ends. Nothing loads until I press a debug key, and the keys are the ones I already knew: `F5` to start or continue, `F9` for a breakpoint, `F10`, `F11` and `F12` to step.
+
+- **PHP / Laravel:** `F5` then "Listen for Xdebug" on port 9003, then load the page in the browser
+- **JavaScript / Next.js:** launch the current file, run `npm run dev` under the debugger, or attach to a `node --inspect` process
+- **Java / Spring Boot:** jdtls finds every main class, including `@SpringBootApplication`, and `<leader>jt` debugs the nearest test
+- **Python:** debugpy, using the project's `.venv`
+- **Rust:** `:RustLsp debuggables` with codelldb
+
+A project's `.vscode/launch.json` is picked up too, so a team that shares VS Code launch configs does not have to do anything special for me.
+
+## Treesitter without Blocking
+
+Treesitter's `main` branch cannot be lazy-loaded, so it loads at startup and installs any missing parsers in the background. Highlighting is started per buffer from an autocommand, with one detail I spent some time on: compiling the queries of large grammars like `tsx` and `php` takes a few hundred milliseconds the first time. Starting Treesitter on a short timer instead of right away lets Neovim draw the file first, so opening a file never feels stuck.
+
+```lua
+vim.api.nvim_create_autocmd("FileType", {
+  callback = function(args)
+    local buf = args.buf
+    if vim.bo[buf].filetype == "bigfile" or not vim.treesitter.language.get_lang(vim.bo[buf].filetype) then
+      return
+    end
+    -- a timer (unlike vim.schedule) lets Neovim redraw before it fires
+    vim.defer_fn(function()
+      if vim.api.nvim_buf_is_valid(buf) and pcall(vim.treesitter.start, buf) then
+        vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+      end
+    end, 10)
+  end,
+})
+```
+
+The `bigfile` check is the other half: files over 1.5 MB, or with very long lines like minified JavaScript, get a plain mode from snacks.nvim with no Treesitter, LSP or folding. They open instantly.
+
+## The Rest of the Toolbox
+
+- **Search:** [fzf-lua](https://github.com/ibhagwan/fzf-lua) in a bottom panel for files, live grep, buffers, symbols and diagnostics. It also replaces `vim.ui.select`, so every picker in Neovim looks the same.
+- **Moving around:** [flash.nvim](https://github.com/folke/flash.nvim) on `s` to jump anywhere on screen, and `S` to select by Treesitter node.
+- **Files:** [nvim-tree](https://github.com/nvim-tree/nvim-tree.lua) on `<leader>e`, opened at the current file.
+- **Git:** [gitsigns.nvim](https://github.com/lewis6991/gitsigns.nvim) for hunks and inline blame, and [lazygit](https://github.com/jesseduffield/lazygit) on `<leader>gg`.
+- **Images:** [image.nvim](https://github.com/3rd/image.nvim) shows images in the buffer and renders them inline in Markdown, even inside tmux.
+- **TODOs:** [todo-comments.nvim](https://github.com/folke/todo-comments.nvim) highlights `TODO`, `FIXME` and `HACK`, and `<leader>st` searches them.
+
+A small change I am happy with: Neovim 0.11 added default mappings that start with `gr` (`grn`, `gra` and others). Because of them, a plain `gr` for references waited half a second to see if I would type more. I removed those defaults and kept rename and code actions on `<leader>cr` and `<leader>ca`, so `gr` is instant again.
+
+## What I Learned
+
+**Start with a distribution, then leave it.** LazyVim taught me how a good config is built. Writing my own taught me what every piece does. Both steps were worth it.
+
+**Lazy loading is a design rule, not an optimization.** Once every plugin needs a trigger, you think about when you actually use it, and the plugins you never trigger become easy to remove.
+
+**Let the project decide.** Most of the speed comes from not starting things. A language server that never starts costs nothing.
+
+**Modern Neovim is a real IDE.** With LSP, Treesitter, fuzzy search and DAP, it covers everything I used VS Code and JetBrains for.
+
+## If You Want to Start
+
+- **Do the tutorial first.** Run `vimtutor` in your terminal, or `:Tutor` inside Neovim. It takes about 30 minutes.
+- **Don't start from an empty config.** Install [LazyVim](https://www.lazyvim.org/installation), use it as it is, and only change things once you know what bothers you.
+- **Give it two weeks.** The first days are slow for everyone. Use it for real work anyway, and keep your old editor around for emergencies.
+- **Learn one thing at a time.** One motion, one plugin, one keymap.
+
+## Try My Config
+
+You can run my configuration without touching your own. Neovim reads its config from a different folder when `NVIM_APPNAME` is set:
+
+```bash
+git clone https://github.com/benodeveloper/dotfiles.git ~/dotfiles
+ln -s ~/dotfiles/nvim/.config/nvim ~/.config/nvim-dotfiles
+NVIM_APPNAME=nvim-dotfiles nvim
+```
+
+Plugins go to `~/.local/share/nvim-dotfiles`, so removing that folder and the symlink undoes everything. It needs Neovim 0.11 or newer; the [README](https://github.com/benodeveloper/dotfiles#neovim) lists the other dependencies and every keymap.
+
+Feedback, suggestions and pull requests are welcome.
+
+---
+
+*An earlier version of this post, about my first year with Vim, was published on [LinkedIn](https://www.linkedin.com/pulse/one-year-vim-developers-honest-reflection-hassan-benadardor-4fgse/).*
