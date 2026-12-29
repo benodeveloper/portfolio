@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import CtaBox from "@/components/cta-box";
 import JsonLd from "@/components/json-ld";
+import PageHead from "@/components/page-head";
 import { absoluteUrl, formatDate, getPost, getPosts } from "@/lib/content";
 import { feedAlternate, ogImage, site } from "@/lib/site";
 
@@ -48,7 +49,7 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
   const { default: Body } = await import(`@content/blog/${slug}.mdx`);
 
   return (
-    <article className="pt-24 pb-16">
+    <article>
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -76,66 +77,65 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
         }}
       />
 
-      <Link href="/blog" className="inline-flex items-center gap-2 font-display font-bold transition-opacity hover:opacity-60">
-        Back to writing
-      </Link>
-
-      <header className="mt-8 max-w-3xl">
+      <PageHead
+        title={post.title}
+        intro={post.description}
+        eyebrow={<Link href="/blog" className="inline-block font-semibold text-cobalt hover:underline">Blog</Link>}
+      >
         <div className="flex flex-wrap items-center gap-2">
           <time className="chip solid" dateTime={post.date}>{formatDate(post.date, "long")}</time>
-          <span className="chip">{post.readingMinutes} min read</span>
+          <span className="chip accent">{post.readingMinutes} min read</span>
           {post.tags.map((t) => (
             <span key={t} className="chip">{t}</span>
           ))}
         </div>
-        <h1 className="mt-5 font-display text-4xl md:text-6xl font-extrabold tracking-tight">{post.title}</h1>
-        <p className="soak mt-4 text-lg leading-relaxed">{post.description}</p>
-      </header>
+      </PageHead>
 
-      {post.image && (
-        <figure className="soak mt-10 max-w-3xl">
-          <div
-            className="relative overflow-hidden rounded-[var(--wobble-sm)] border-[2.5px] border-ink shadow-[var(--shadow-hard)]"
-            style={{ aspectRatio: `${post.image.width} / ${post.image.height}` }}
-          >
-            <Image
-              src={post.image.src}
-              alt={post.image.alt}
-              fill
-              preload
-              sizes="(min-width: 768px) 48rem, 100vw"
-              className="object-cover"
-            />
-          </div>
-          <figcaption className="mt-3 text-sm opacity-70">
-            {post.image.creditUrl ? (
-              <a href={post.image.creditUrl} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:opacity-70">
-                {post.image.credit}
-              </a>
-            ) : (
-              post.image.credit
-            )}
-            {post.image.license && (
-              <>
-                {", "}
-                {post.image.licenseUrl ? (
-                  <a href={post.image.licenseUrl} target="_blank" rel="license noreferrer" className="underline underline-offset-2 hover:opacity-70">
-                    {post.image.license}
+      <div className="wrap band">
+        <div className="max-w-3xl">
+          {post.image && (
+            <figure className="mb-12">
+              <div className="relative overflow-hidden bg-mist" style={{ aspectRatio: `${post.image.width} / ${post.image.height}` }}>
+                <Image
+                  src={post.image.src}
+                  alt={post.image.alt}
+                  fill
+                  preload
+                  sizes="(min-width: 768px) 48rem, 100vw"
+                  className="object-cover"
+                />
+              </div>
+              <figcaption className="mt-3 text-sm muted">
+                {post.image.creditUrl ? (
+                  <a href={post.image.creditUrl} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-cobalt">
+                    {post.image.credit}
                   </a>
                 ) : (
-                  post.image.license
+                  post.image.credit
                 )}
-              </>
-            )}
-          </figcaption>
-        </figure>
-      )}
+                {post.image.license && (
+                  <>
+                    {", "}
+                    {post.image.licenseUrl ? (
+                      <a href={post.image.licenseUrl} target="_blank" rel="license noreferrer" className="underline underline-offset-2 hover:text-cobalt">
+                        {post.image.license}
+                      </a>
+                    ) : (
+                      post.image.license
+                    )}
+                  </>
+                )}
+              </figcaption>
+            </figure>
+          )}
 
-      <div className="md soak mt-12 max-w-3xl" style={{ "--ad": "0.4s" } as React.CSSProperties}>
-        <Body />
+          <div className="md">
+            <Body />
+          </div>
+
+          <CtaBox title="Want to talk about it?" body="Send a note if you are working on something related." cta="Get in touch" />
+        </div>
       </div>
-
-      <CtaBox className="max-w-3xl" title="Want to talk about it?" body="Send a note if you are working on something related." cta="Get in touch" />
     </article>
   );
 }

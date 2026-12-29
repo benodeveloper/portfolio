@@ -1,7 +1,7 @@
-import InkButton from "@/components/ink-button";
-import Reveal from "@/components/reveal";
+import Button from "@/components/button";
 import { cn } from "@/lib/utils";
 
+/** A cobalt panel that ends a page with one next step. */
 export default function CtaBox({
   title,
   body,
@@ -16,12 +16,12 @@ export default function CtaBox({
   className?: string;
 }) {
   return (
-    <Reveal className={cn("mt-16", className)}>
-      <div className="card p-8">
-        <p className="font-display text-2xl font-bold md:text-3xl">{title}</p>
-        <p className="mt-3 max-w-xl text-sm leading-relaxed">{body}</p>
-        <InkButton href={href} variant="dark" className="mt-6">{cta}</InkButton>
+    <div className={cn("on-dark mt-16 flex flex-wrap items-center justify-between gap-6 bg-cobalt p-7 text-paper md:p-8", className)}>
+      <div className="max-w-xl">
+        <p className="font-display text-2xl font-semibold md:text-3xl">{title}</p>
+        <p className="mt-2 text-sky">{body}</p>
       </div>
-    </Reveal>
+      <Button href={href} variant="inverse">{cta}</Button>
+    </div>
   );
 }
