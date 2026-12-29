@@ -31,11 +31,11 @@ export default function BlogPage() {
         </div>
       </PageHead>
 
-      <section className="wrap band">
+      <section className="wrap py-6">
         <ol className="grid gap-6 md:grid-cols-2">
           {posts.map((post) => (
             <li key={post.slug} className="min-w-0">
-              <Link href={`/blog/${post.slug}`} className="row-link flex h-full flex-col gap-3">
+              <Link href={`/blog/${post.slug}`} className="tile lift p-6 flex h-full flex-col gap-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <time className="chip solid" dateTime={post.date}>{formatDate(post.date)}</time>
                   <span className="chip accent">{post.readingMinutes} min read</span>
@@ -43,7 +43,7 @@ export default function BlogPage() {
                     <span key={t} className="chip">{t}</span>
                   ))}
                 </div>
-                <h2 className="font-display text-2xl font-semibold leading-tight md:text-[1.7rem]">{post.title}</h2>
+                <h2 className="text-2xl font-semibold leading-tight md:text-[1.7rem]">{post.title}</h2>
                 <p className="text-[0.95rem]">{post.description}</p>
               </Link>
             </li>

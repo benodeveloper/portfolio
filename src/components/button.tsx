@@ -3,8 +3,8 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 type Props = ComponentProps<typeof Link> & {
-  /** primary/outline on light bands, inverse/ghost on cobalt or night bands */
-  variant?: "primary" | "outline" | "inverse" | "ghost";
+  /** primary: coral · outline: hairline · light: white · dark: for the coral tile */
+  variant?: "primary" | "outline" | "light" | "dark";
 };
 
 /** A link styled as a button. External links open in a new tab. */

@@ -53,7 +53,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
       <PageHead
         title={project.title}
         intro={project.description}
-        eyebrow={<Link href="/projects" className="inline-block font-semibold text-cobalt hover:underline">Projects</Link>}
+        eyebrow={<Link href="/projects" className="inline-block font-semibold text-accent hover:underline">Projects</Link>}
       >
         <div className="flex flex-wrap items-center gap-2">
           <span className="chip solid">{project.role}</span>
@@ -70,7 +70,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
         )}
       </PageHead>
 
-      <div className="wrap band">
+      <div className="wrap py-6">
         <div className="max-w-3xl">
           <div className="md">
             <Body />

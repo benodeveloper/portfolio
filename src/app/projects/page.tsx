@@ -23,12 +23,12 @@ export default function ProjectsPage() {
   return (
     <>
       <PageHead title="Projects" intro="Client platforms, products and side projects. Open one for the full story." />
-      <section className="wrap band">
+      <section className="wrap py-6">
         <div className="grid gap-6 md:grid-cols-2">
           {projects.map((project) => (
-            <Link key={project.slug} href={`/projects/${project.slug}`} className="row-link flex h-full flex-col gap-4">
+            <Link key={project.slug} href={`/projects/${project.slug}`} className="tile lift p-6 flex h-full flex-col gap-4">
               <div className="flex items-start justify-between gap-4">
-                <h2 className="font-display text-2xl font-semibold leading-tight">{project.title}</h2>
+                <h2 className="text-2xl font-semibold leading-tight">{project.title}</h2>
                 <span className="chip solid shrink-0">{project.role}</span>
               </div>
               <p className="text-[0.95rem]">{project.description}</p>

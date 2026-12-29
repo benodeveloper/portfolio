@@ -80,7 +80,7 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
       <PageHead
         title={post.title}
         intro={post.description}
-        eyebrow={<Link href="/blog" className="inline-block font-semibold text-cobalt hover:underline">Blog</Link>}
+        eyebrow={<Link href="/blog" className="inline-block font-semibold text-accent hover:underline">Blog</Link>}
       >
         <div className="flex flex-wrap items-center gap-2">
           <time className="chip solid" dateTime={post.date}>{formatDate(post.date, "long")}</time>
@@ -91,11 +91,11 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
         </div>
       </PageHead>
 
-      <div className="wrap band">
+      <div className="wrap py-6">
         <div className="max-w-3xl">
           {post.image && (
             <figure className="mb-12">
-              <div className="relative overflow-hidden bg-mist" style={{ aspectRatio: `${post.image.width} / ${post.image.height}` }}>
+              <div className="relative overflow-hidden rounded-3xl border border-line bg-surface" style={{ aspectRatio: `${post.image.width} / ${post.image.height}` }}>
                 <Image
                   src={post.image.src}
                   alt={post.image.alt}
@@ -105,9 +105,9 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
                   className="object-cover"
                 />
               </div>
-              <figcaption className="mt-3 text-sm muted">
+              <figcaption className="mt-3 text-sm text-faint">
                 {post.image.creditUrl ? (
-                  <a href={post.image.creditUrl} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-cobalt">
+                  <a href={post.image.creditUrl} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-accent">
                     {post.image.credit}
                   </a>
                 ) : (
@@ -117,7 +117,7 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
                   <>
                     {", "}
                     {post.image.licenseUrl ? (
-                      <a href={post.image.licenseUrl} target="_blank" rel="license noreferrer" className="underline underline-offset-2 hover:text-cobalt">
+                      <a href={post.image.licenseUrl} target="_blank" rel="license noreferrer" className="underline underline-offset-2 hover:text-accent">
                         {post.image.license}
                       </a>
                     ) : (
