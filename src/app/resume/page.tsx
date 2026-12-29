@@ -18,8 +18,8 @@ export default function ResumePage() {
   return (
     <>
       <PageHead title="Résumé" intro="My full work history, skills and education in one PDF." />
-      <section className="wrap py-6">
-        <div className="tile max-w-xl p-6 md:p-8">
+      <section className="wrap py-10">
+        <div className="box max-w-xl p-6 md:p-8">
           {configured ? (
             <ResumeGate siteKey={siteKey!} />
           ) : (

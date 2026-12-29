@@ -14,7 +14,7 @@ export default function NotFound() {
 
   return (
     <PageHead
-      eyebrow={<p className="font-mono text-accent">404</p>}
+      eyebrow={<p className="font-mono text-link">404</p>}
       title="Page not found"
       intro="The page may have moved, or the link has a typo."
     >

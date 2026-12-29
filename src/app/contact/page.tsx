@@ -26,34 +26,34 @@ export default function ContactPage() {
         intro="Tell me what you are building, what is getting in the way, and what a good outcome looks like."
       />
 
-      <section className="wrap py-6 grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-        <div className="tile tile-accent flex flex-col gap-4 p-7 md:p-9">
+      <section className="wrap py-10 grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+        <div className="box flex flex-col gap-4 bg-surface p-7 md:p-9">
           <p className="text-xl font-semibold">Email</p>
           <a className="break-all text-2xl font-semibold underline underline-offset-[6px] md:text-4xl" href={`mailto:${site.email}`}>
             {site.email}
           </a>
-          <p className="max-w-lg opacity-80">The best way to reach me. Tell me about the project, the timeline and what success looks like.</p>
+          <p className="max-w-lg text-muted">The best way to reach me. Tell me about the project, the timeline and what success looks like.</p>
           <div className="mt-auto pt-2">
-            <a href={`mailto:${site.email}`} className="btn btn-dark">Write an email</a>
+            <a href={`mailto:${site.email}`} className="btn btn-primary">Write an email</a>
           </div>
         </div>
 
-        <div className="tile flex flex-col">
+        <div className="box flex flex-col">
           {facts.map(({ label, body }) => (
             <div key={label} className="border-b border-line p-6">
-              <p className="text-[0.8rem] text-faint">{label}</p>
+              <p className="text-[0.8rem] text-muted">{label}</p>
               <p className="mt-1 font-semibold">{body}</p>
             </div>
           ))}
           <div className="border-b border-line p-6">
-            <p className="text-[0.8rem] text-faint">Elsewhere</p>
+            <p className="text-[0.8rem] text-muted">Elsewhere</p>
             <div className="mt-2 flex flex-wrap gap-3">
               <Button href={site.github} variant="outline">GitHub</Button>
               <Button href={site.linkedin} variant="outline">LinkedIn</Button>
             </div>
           </div>
           <div className="p-6">
-            <p className="text-[0.8rem] text-faint">Résumé</p>
+            <p className="text-[0.8rem] text-muted">Résumé</p>
             <p className="mt-1 font-semibold">Full work history, skills and education.</p>
             <Button href={site.resume} className="mt-3">Get the résumé</Button>
           </div>
