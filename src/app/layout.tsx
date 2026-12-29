@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Sora } from "next/font/google";
 import "./globals.css";
+import CursorGlow from "@/components/cursor-glow";
 import Footer from "@/components/footer";
 import Navbar from "@/components/navbar";
 import { getNavLinks } from "@/lib/content";
@@ -67,6 +68,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <Navbar links={getNavLinks()} />
         <main id="main" className="flex-1">{children}</main>
         <Footer />
+        <CursorGlow />
       </body>
     </html>
   );

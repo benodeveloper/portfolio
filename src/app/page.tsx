@@ -1,6 +1,7 @@
 import { BookMarked, Star } from "lucide-react";
 import Link from "next/link";
 import Button from "@/components/button";
+import CountUp from "@/components/count-up";
 import HeroScene from "@/components/hero-scene";
 import JsonLd from "@/components/json-ld";
 import LocalTime from "@/components/local-time";
@@ -40,6 +41,16 @@ const work = [
     href: "https://doctori.ma",
   },
 ];
+
+/** Splits a headline into words that rise in one after another when the page loads. */
+function Words({ text, start = 0, className }: { text: string; start?: number; className?: string }) {
+  return text.split(" ").map((w, i) => (
+    <span key={i} className={`word ${className ?? ""}`} style={{ animationDelay: `${120 + (start + i) * 70}ms` }}>
+      {w}
+      {i < text.split(" ").length - 1 ? " " : ""}
+    </span>
+  ));
+}
 
 function SectionTitle({ kicker, title, link }: { kicker: string; title: string; link?: { href: string; label: string } }) {
   return (
@@ -106,7 +117,8 @@ export default function Home() {
               <LocalTime />
             </p>
             <h1 className="font-display text-[2.6rem] font-semibold leading-[1.04] tracking-[-0.04em] sm:text-6xl lg:text-[4.6rem]">
-              I build the layers <span className="lit">your product runs on.</span>
+              <Words text="I build the layers" />{" "}
+              <Words text="your product runs on." start={4} className="lit" />
             </h1>
             <p className="max-w-xl text-lg text-muted md:text-xl">
               I&apos;m {site.name}. For almost seven years I have built and led Laravel, React and Next.js platforms,
@@ -131,7 +143,7 @@ export default function Home() {
             <ul key={copy} className="marquee-track" aria-hidden={copy === 1 || undefined}>
               {stack.map((s) => (
                 <li key={s} className="flex items-center gap-3">
-                  <span className="h-1.5 w-1.5 rounded-full bg-orange" aria-hidden="true" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-blue" aria-hidden="true" />
                   {s}
                 </li>
               ))}
@@ -147,9 +159,11 @@ export default function Home() {
         </h2>
         <dl className="mt-12 grid gap-4 sm:grid-cols-3">
           {figures.map(({ value, label }) => (
-            <div key={label} className="glass flex flex-col-reverse justify-end p-6">
+            <div key={label} className="glass run-border flex flex-col-reverse justify-end p-6">
               <dt className="mt-2 text-muted">{label}</dt>
-              <dd className="lit font-display text-5xl font-semibold tracking-[-0.04em]">{value}</dd>
+              <dd className="font-display text-5xl font-semibold tracking-[-0.04em]">
+                <CountUp value={value} className="lit" />
+              </dd>
             </div>
           ))}
         </dl>

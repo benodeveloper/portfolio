@@ -54,7 +54,7 @@ export default function Navbar({ links }: { links: NavLink[] }) {
       <div className="mx-auto w-[min(100%-2rem,44rem)]">
         <nav className="flex items-center gap-1 p-1.5" aria-label="Main">
           <Link href="/" className="flex items-center gap-2.5 rounded-full px-3 py-1.5 font-display font-semibold" aria-label={`${site.name}, home`}>
-            <span className="h-2.5 w-2.5 rounded-full bg-gradient-to-br from-cyan to-orange shadow-[0_0_12px_rgba(94,234,212,0.8)]" aria-hidden="true" />
+            <span className="h-2.5 w-2.5 rounded-full bg-gradient-to-br from-cyan to-blue shadow-[0_0_12px_rgba(94,234,212,0.8)]" aria-hidden="true" />
             Hassan
           </Link>
 
