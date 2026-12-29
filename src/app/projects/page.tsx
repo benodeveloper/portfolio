@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import { ogImage } from "@/lib/site";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import CtaBox from "@/components/cta-box";
-import Reveal from "@/components/reveal";
-import SectionHead from "@/components/section-head";
+import PageHead from "@/components/page-head";
 import { getProjects } from "@/lib/content";
+import { ogImage } from "@/lib/site";
 
 const description = "Client platforms, products and open-source projects built by Hassan Benadardor.";
 
@@ -22,33 +21,30 @@ export default function ProjectsPage() {
   if (projects.length === 0) notFound();
 
   return (
-    <section className="pt-24 pb-16">
-      <SectionHead num="02" title="Projects" intro="Client platforms, products and side projects. Open a card for the full story." />
-      <div className="grid gap-8 md:grid-cols-2">
-        {projects.map((project, i) => (
-          <Reveal key={project.slug} delay={(i % 2) * 0.1}>
-            <Link href={`/projects/${project.slug}`} className="card block h-full" aria-label={`Read about ${project.title}`}>
-              <div className="thumb" aria-hidden="true">
-                <span className="glyph">{project.glyph}</span>
-                <span className="peek">Read more</span>
+    <>
+      <PageHead title="Projects" intro="Client platforms, products and side projects. Open one for the full story." />
+      <section className="wrap py-10">
+        <div className="grid gap-6 md:grid-cols-2">
+          {projects.map((project) => (
+            <Link key={project.slug} href={`/projects/${project.slug}`} className="box p-5 hover:border-[#656c76] flex h-full flex-col gap-4">
+              <div className="flex items-start justify-between gap-4">
+                <h2 className="text-2xl font-semibold leading-tight">{project.title}</h2>
+                <span className="label green shrink-0">{project.role}</span>
               </div>
-              <div className="p-6 space-y-4">
-                <div className="flex items-start justify-between gap-4">
-                  <h2 className="font-display text-2xl font-bold">{project.title}</h2>
-                  <span className="chip solid shrink-0">{project.role}</span>
-                </div>
-                <p className="text-sm leading-relaxed">{project.description}</p>
-                <ul className="flex flex-wrap gap-2">
-                  {project.tags.map((t) => (
-                    <li key={t} className="chip">{t}</li>
-                  ))}
-                </ul>
-              </div>
+              <p className="text-[0.95rem]">{project.description}</p>
+              <ul className="mt-auto flex flex-wrap gap-2">
+                {project.tags.map((t) => (
+                  <li key={t} className="label">{t}</li>
+                ))}
+              </ul>
             </Link>
-          </Reveal>
-        ))}
-      </div>
-      <CtaBox title="Have something in mind?" body="I am always interested in thoughtful product work, especially projects that mix strong interfaces with solid engineering." />
-    </section>
+          ))}
+        </div>
+        <CtaBox
+          title="Have something in mind?"
+          body="I am always interested in thoughtful product work, especially projects that mix strong interfaces with solid engineering."
+        />
+      </section>
+    </>
   );
 }

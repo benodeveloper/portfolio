@@ -81,14 +81,14 @@ export default function ResumeGate({ siteKey }: { siteKey: string }) {
         <div className="space-y-4">
           <p className="font-display text-xl font-bold">Thanks, you are all set.</p>
           <div className="flex flex-wrap gap-5">
-            <a href={state.url} target="_blank" rel="noreferrer" className="btn btn-dark">
+            <a href={state.url} target="_blank" rel="noreferrer" className="btn btn-primary">
               View résumé
             </a>
-            <a href={`${state.url}&download=1`} className="btn btn-light">
+            <a href={`${state.url}&download=1`} className="btn btn-outline">
               Download PDF
             </a>
           </div>
-          <p className="text-xs opacity-60">These links work for 10 minutes.</p>
+          <p className="text-sm muted">These links work for 10 minutes.</p>
         </div>
       )}
     </div>

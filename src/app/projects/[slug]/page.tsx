@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import CtaBox from "@/components/cta-box";
-import InkButton from "@/components/ink-button";
+import Button from "@/components/button";
 import JsonLd from "@/components/json-ld";
+import PageHead from "@/components/page-head";
 import { absoluteUrl, formatDate, getProject, getProjects } from "@/lib/content";
 import { ogImage, site } from "@/lib/site";
 
@@ -34,7 +35,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
   const { default: Body } = await import(`@content/projects/${slug}.mdx`);
 
   return (
-    <article className="pt-24 pb-16">
+    <article>
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -49,33 +50,34 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
         }}
       />
 
-      <Link href="/projects" className="inline-flex items-center gap-2 font-display font-bold transition-opacity hover:opacity-60">
-        All projects
-      </Link>
-
-      <header className="mt-8 max-w-3xl">
+      <PageHead
+        title={project.title}
+        intro={project.description}
+        eyebrow={<Link href="/projects" className="inline-block font-semibold text-link hover:underline">Projects</Link>}
+      >
         <div className="flex flex-wrap items-center gap-2">
-          <span className="chip solid">{project.role}</span>
-          {project.date && <time className="chip" dateTime={project.date}>{formatDate(project.date)}</time>}
+          <span className="label green">{project.role}</span>
+          {project.date && <time className="label topic" dateTime={project.date}>{formatDate(project.date)}</time>}
           {project.tags.map((t) => (
-            <span key={t} className="chip">{t}</span>
+            <span key={t} className="label">{t}</span>
           ))}
         </div>
-        <h1 className="mt-5 font-display text-4xl md:text-6xl font-extrabold tracking-tight">{project.title}</h1>
-        <p className="soak mt-4 text-lg leading-relaxed">{project.description}</p>
         {(project.url || project.repo) && (
-          <div className="mt-8 flex flex-wrap gap-5">
-            {project.url && <InkButton href={project.url} variant="dark">Visit project</InkButton>}
-            {project.repo && <InkButton href={project.repo} variant="light">Source code</InkButton>}
+          <div className="flex flex-wrap gap-3 pt-2">
+            {project.url && <Button href={project.url}>Visit project</Button>}
+            {project.repo && <Button href={project.repo} variant="outline">Source code</Button>}
           </div>
         )}
-      </header>
+      </PageHead>
 
-      <div className="md soak mt-12 max-w-3xl" style={{ "--ad": "0.4s" } as React.CSSProperties}>
-        <Body />
+      <div className="wrap py-10">
+        <div className="max-w-3xl">
+          <div className="md">
+            <Body />
+          </div>
+          <CtaBox title="Have something similar in mind?" body="I enjoy building platforms like this one. Tell me about yours." />
+        </div>
       </div>
-
-      <CtaBox className="max-w-3xl" title="Have something similar in mind?" body="I enjoy building platforms like this one. Tell me about yours." />
     </article>
   );
 }

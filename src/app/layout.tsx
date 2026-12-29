@@ -1,26 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Sans, Shantell_Sans } from "next/font/google";
+import { Inter, Mrs_Saint_Delafield, Playfair_Display } from "next/font/google";
 import "./globals.css";
-import ClickSplat from "@/components/click-splat";
-import InkBackground from "@/components/ink-background";
-import InkFilters from "@/components/ink-filters";
+import Footer from "@/components/footer";
 import Navbar from "@/components/navbar";
 import { getNavLinks } from "@/lib/content";
 import { site } from "@/lib/site";
 
-const instrument = Instrument_Sans({
-  subsets: ["latin"],
-  variable: "--font-instrument",
-});
-
-const shantell = Shantell_Sans({
-  subsets: ["latin"],
-  weight: ["400", "600", "700", "800"],
-  variable: "--font-shantell",
-});
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const playfair = Playfair_Display({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-playfair" });
+const script = Mrs_Saint_Delafield({ subsets: ["latin"], weight: "400", variable: "--font-signature" });
 
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
+  themeColor: "#1a0f0a",
 };
 
 export const metadata: Metadata = {
@@ -69,14 +60,14 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${instrument.variable} ${shantell.variable}`}>
-      <body className="font-sans antialiased relative overflow-x-hidden min-h-screen">
-        <noscript><style>{".reveal{opacity:1;filter:none;transform:none}"}</style></noscript>
-        <InkFilters />
-        <InkBackground />
-        <ClickSplat />
+    <html lang="en" className={`${inter.variable} ${playfair.variable} ${script.variable}`}>
+      <body className="flex min-h-screen flex-col font-sans antialiased">
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-fg focus:px-4 focus:py-2 focus:text-bg">
+          Skip to content
+        </a>
         <Navbar links={getNavLinks()} />
-        <main className="relative z-10 max-w-6xl mx-auto px-6 py-12 md:px-16">{children}</main>
+        <main id="main" className="flex-1">{children}</main>
+        <Footer />
       </body>
     </html>
   );

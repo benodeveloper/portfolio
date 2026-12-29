@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
+import PageHead from "@/components/page-head";
 import ResumeGate from "@/components/resume-gate";
-import SectionHead from "@/components/section-head";
 
 export const metadata: Metadata = {
   title: "Résumé",
@@ -16,17 +16,19 @@ export default function ResumePage() {
   const configured = Boolean(siteKey);
 
   return (
-    <section className="pt-24 pb-16">
-      <SectionHead num="06" title="Résumé" intro="My full work history, skills and education in one PDF." />
-      <div className="card p-6 md:p-8 max-w-xl">
-        {configured ? (
-          <ResumeGate siteKey={siteKey!} />
-        ) : (
-          <p className="text-sm leading-relaxed">
-            The résumé download is not available right now. Please reach out through the contact page instead.
-          </p>
-        )}
-      </div>
-    </section>
+    <>
+      <PageHead title="Résumé" intro="My full work history, skills and education in one PDF." />
+      <section className="wrap py-10">
+        <div className="box max-w-xl p-6 md:p-8">
+          {configured ? (
+            <ResumeGate siteKey={siteKey!} />
+          ) : (
+            <p className="leading-relaxed">
+              The résumé download is not available right now. Please reach out through the contact page instead.
+            </p>
+          )}
+        </div>
+      </section>
+    </>
   );
 }
