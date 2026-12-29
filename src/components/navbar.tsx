@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -9,7 +8,7 @@ import { site } from "@/lib/site";
 function MenuIcon({ open }: { open: boolean }) {
   return (
     <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-      {open ? <path d="M6 6 L18 18 M18 6 L6 18" /> : <path d="M4 7 H20 M4 12 H20 M4 17 H20" />}
+      {open ? <path d="M6 6 L18 18 M18 6 L6 18" /> : <path d="M4 8 H20 M4 16 H20" />}
     </svg>
   );
 }
@@ -52,33 +51,30 @@ export default function Navbar({ links }: { links: NavLink[] }) {
 
   return (
     <header id="nav">
-      <nav className="wrap flex h-16 items-center gap-4" aria-label="Main">
-        <Link href="/" className="flex items-center gap-3 font-semibold" aria-label={`${site.name}, home`}>
-          <Image src="/linkedin-profile-photo.png" alt="" width={32} height={32} className="h-8 w-8 rounded-full object-cover ring-1 ring-line" />
-          <span className="hidden sm:inline">{site.name}</span>
-        </Link>
+      <div className="mx-auto w-[min(100%-2rem,44rem)]">
+        <nav className="flex items-center gap-1 p-1.5" aria-label="Main">
+          <Link href="/" className="flex items-center gap-2.5 rounded-full px-3 py-1.5 font-display font-semibold" aria-label={`${site.name}, home`}>
+            <span className="h-2.5 w-2.5 rounded-full bg-gradient-to-br from-cyan to-orange shadow-[0_0_12px_rgba(94,234,212,0.8)]" aria-hidden="true" />
+            Hassan
+          </Link>
 
-        <ul className="ml-4 hidden items-center gap-1 md:flex">
-          {all.map(({ href, label }) => (
-            <li key={href}>
-              <Link href={href} className="nl" aria-current={isActive(href) ? "page" : undefined}>
-                {label}
-              </Link>
-            </li>
-          ))}
-        </ul>
+          <ul className="ml-auto hidden items-center md:flex">
+            {all.map(({ href, label }) => (
+              <li key={href}>
+                <Link href={href} className="nl" aria-current={isActive(href) ? "page" : undefined}>
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
 
-        <div className="ml-auto flex items-center gap-2">
-          <a href={site.github} target="_blank" rel="noreferrer" className="btn btn-outline hidden min-h-[2.25rem] px-3 py-1.5 text-sm sm:inline-flex">
-            GitHub
-          </a>
-          <Link href="/contact" className="btn btn-primary min-h-[2.25rem] px-3 py-1.5 text-sm">
-            Get in touch
+          <Link href="/contact" className="btn btn-primary ml-auto min-h-[2.4rem] px-4 py-1.5 text-sm md:ml-1">
+            Let&apos;s talk
           </Link>
           <button
             ref={button}
             type="button"
-            className="grid h-10 w-10 place-items-center rounded-md border border-line md:hidden"
+            className="grid h-10 w-10 place-items-center rounded-full hover:bg-white/10 md:hidden"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             aria-controls="overlay"
@@ -86,22 +82,22 @@ export default function Navbar({ links }: { links: NavLink[] }) {
           >
             <MenuIcon open={open} />
           </button>
-        </div>
-      </nav>
+        </nav>
 
-      {open && (
-        <div ref={panel} id="overlay">
-          <ul className="wrap pb-4">
-            {[{ href: "/", label: "Home" }, ...all, { href: site.github, label: "GitHub" }].map(({ href, label }) => (
-              <li key={href}>
-                <Link href={href} className="menu-link" aria-current={isActive(href) ? "page" : undefined} onClick={() => close(false)}>
-                  {label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+        {open && (
+          <div ref={panel} id="overlay">
+            <ul>
+              {[{ href: "/", label: "Home" }, ...all].map(({ href, label }) => (
+                <li key={href}>
+                  <Link href={href} className="menu-link" aria-current={isActive(href) ? "page" : undefined} onClick={() => close(false)}>
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
     </header>
   );
 }

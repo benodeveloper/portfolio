@@ -1,16 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Mona_Sans } from "next/font/google";
+import { Inter, Sora } from "next/font/google";
 import "./globals.css";
 import Footer from "@/components/footer";
 import Navbar from "@/components/navbar";
 import { getNavLinks } from "@/lib/content";
 import { site } from "@/lib/site";
 
-// Mona Sans is GitHub's open-source typeface (SIL Open Font License)
-const mona = Mona_Sans({ subsets: ["latin"], variable: "--font-mona" });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const sora = Sora({ subsets: ["latin"], weight: ["400", "600", "700"], variable: "--font-sora" });
 
 export const viewport: Viewport = {
-  themeColor: "#0d1117",
+  themeColor: "#06070b",
 };
 
 export const metadata: Metadata = {
@@ -59,9 +59,9 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={mona.variable}>
+    <html lang="en" className={`${inter.variable} ${sora.variable}`}>
       <body className="flex min-h-screen flex-col font-sans antialiased">
-        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-fg focus:px-4 focus:py-2 focus:text-bg">
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-fg focus:px-4 focus:py-2 focus:text-bg">
           Skip to content
         </a>
         <Navbar links={getNavLinks()} />

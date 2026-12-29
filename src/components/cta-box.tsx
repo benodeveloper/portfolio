@@ -16,9 +16,9 @@ export default function CtaBox({
   className?: string;
 }) {
   return (
-    <div className={cn("box mt-10 flex flex-wrap items-center justify-between gap-6 bg-surface p-6 md:p-8", className)}>
+    <div className={cn("glass mt-10 flex flex-wrap items-center justify-between gap-6 p-6 md:p-8", className)}>
       <div className="max-w-xl">
-        <p className="text-2xl font-semibold tracking-[-0.015em]">{title}</p>
+        <p className="font-display text-2xl font-semibold tracking-[-0.02em]">{title}</p>
         <p className="mt-2 text-muted">{body}</p>
       </div>
       <Button href={href}>{cta}</Button>

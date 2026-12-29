@@ -1,16 +1,16 @@
-import { BookMarked, CircleDot, GitCommitHorizontal, MapPin, Star } from "lucide-react";
-import Image from "next/image";
+import { BookMarked, Star } from "lucide-react";
 import Link from "next/link";
 import Button from "@/components/button";
+import HeroScene from "@/components/hero-scene";
 import JsonLd from "@/components/json-ld";
 import LocalTime from "@/components/local-time";
+import TiltCard from "@/components/tilt-card";
 import { experiences } from "@/data/experience";
 import { languageColors, pinnedRepos } from "@/data/repos";
 import { formatDate, getPosts } from "@/lib/content";
 import { site } from "@/lib/site";
 
-const stack = ["Laravel", "React", "Next.js", "TypeScript", "Spring Boot", "Flutter", "Docker", "AWS"];
-const teams = ["go-digital", "Doctori", "Grafimage", "Cabinet Advice", "RoadRed", "Capital Business City"];
+const stack = ["Laravel", "React", "Next.js", "TypeScript", "Inertia.js", "Spring Boot", "Flutter", "Redis", "Docker", "AWS", "GitHub Actions", "Rust"];
 
 const figures = [
   { value: "7 years", label: "shipping web platforms" },
@@ -18,54 +18,48 @@ const figures = [
   { value: "80K+", label: "visitor peaks on a platform I scaled" },
 ];
 
-/** The hero's picture: a profile README, drawn the way a repository renders one. */
-function ReadmeCard() {
+const work = [
+  {
+    meta: "go-digital · 2024 to now",
+    title: "CRI Souss-Massa platform",
+    body: "Support requests in real time, with a business plan generator in French and Arabic.",
+    stack: ["Laravel 11", "React", "Inertia", "Reverb", "Redis", "Docker"],
+  },
+  {
+    meta: "Cabinet Advice · 2023 to 2025",
+    title: "Gestancia",
+    body: "From custom software to a SaaS for assistance providers: missions, fleet tracking, real-time invoicing.",
+    stack: ["Laravel", "React", "Dashboards"],
+    href: "https://gestancia.com",
+  },
+  {
+    meta: "Doctori · 2022 to 2024",
+    title: "Online doctor booking",
+    body: "Backend refactor from Symfony to Laravel, video consultations with Vonage, and the Flutter app.",
+    stack: ["Laravel", "Vonage", "Flutter"],
+    href: "https://doctori.ma",
+  },
+];
+
+function SectionTitle({ kicker, title, link }: { kicker: string; title: string; link?: { href: string; label: string } }) {
   return (
-    <div className="box overflow-hidden shadow-[0_24px_80px_-24px_rgba(31,111,235,0.55)]">
-      <div className="box-header text-sm">
-        <BookMarked className="h-4 w-4 text-muted" aria-hidden="true" />
-        <span className="font-mono text-muted">benodeveloper / <span className="font-semibold text-fg">README.md</span></span>
+    <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p className="text-sm text-cyan">{kicker}</p>
+        <h2 className="mt-2 font-display text-3xl font-semibold tracking-[-0.03em] md:text-[2.75rem]">{title}</h2>
       </div>
-      <div className="space-y-5 p-6">
-        <div className="flex items-center gap-4">
-          <Image
-            src="/linkedin-profile-photo.png"
-            alt="Portrait of Hassan Benadardor"
-            width={600}
-            height={750}
-            priority
-            sizes="80px"
-            className="h-20 w-20 rounded-full object-cover ring-1 ring-line"
-          />
-          <div className="min-w-0">
-            <p className="text-xl font-semibold">{site.name}</p>
-            <p className="text-muted">benodeveloper</p>
-          </div>
-        </div>
-        <p className="text-[0.95rem]">Lead Software Developer. I build and lead Laravel, React and Next.js platforms.</p>
-        <ul className="space-y-1.5 text-sm text-muted">
-          <li className="flex items-center gap-2"><Star className="h-4 w-4" aria-hidden="true" />{site.jobTitle} at {site.employer}</li>
-          <li className="flex items-center gap-2">
-            <MapPin className="h-4 w-4" aria-hidden="true" />
-            {site.location.city}, {site.location.country}
-            <LocalTime />
-          </li>
-        </ul>
-        <div className="border-t border-line-muted pt-4">
-          <p className="mb-2 text-sm font-semibold">Stack</p>
-          <ul className="flex flex-wrap gap-1.5">
-            {stack.map((s) => (
-              <li key={s} className="label topic">{s}</li>
-            ))}
-          </ul>
-        </div>
-      </div>
+      {link && (
+        <Link href={link.href} className="text-sm text-muted hover:text-fg">
+          {link.label}
+        </Link>
+      )}
     </div>
   );
 }
 
 export default function Home() {
-  const posts = getPosts().slice(0, 4);
+  const posts = getPosts().slice(0, 3);
+  const jobs = experiences.filter((e) => e.kind !== "Education").slice(0, 5);
 
   return (
     <>
@@ -99,150 +93,164 @@ export default function Home() {
         }}
       />
 
-      {/* Hero */}
-      <section className="relative isolate">
-        <div className="hero-glow" aria-hidden="true" />
-        <div className="wrap relative grid items-center gap-12 py-16 md:py-24 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-          <div className="min-w-0 space-y-7">
-            <p className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/70 px-3 py-1 text-sm text-muted">
-              <span className="h-2 w-2 rounded-full bg-green-fg" aria-hidden="true" />
-              Lead Software Developer at go-digital
+      {/* Hero: a live 3D model of the stack, which opens up as you scroll */}
+      <section className="relative isolate flex min-h-[100svh] items-end overflow-hidden md:items-center">
+        <HeroScene />
+        {/* keeps the text readable where it overlaps the scene */}
+        <div className="pointer-events-none absolute inset-0 -z-[5] bg-gradient-to-t from-bg via-bg/80 to-transparent md:bg-gradient-to-r md:via-bg/40" aria-hidden="true" />
+        <div className="wrap pb-16 pt-[42svh] md:pb-24 md:pt-32">
+          <div className="max-w-2xl space-y-7">
+            <p className="inline-flex items-center gap-2 rounded-full border border-line bg-white/5 px-3.5 py-1.5 text-sm text-muted backdrop-blur">
+              <span className="h-2 w-2 rounded-full bg-cyan shadow-[0_0_10px_rgba(94,234,212,0.9)]" aria-hidden="true" />
+              {site.jobTitle} · {site.location.city}
+              <LocalTime />
             </p>
-            <h1 className="text-[2.75rem] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-6xl lg:text-[4.5rem]">
-              Build and ship web platforms, from data model to deployment
+            <h1 className="font-display text-[2.6rem] font-semibold leading-[1.04] tracking-[-0.04em] sm:text-6xl lg:text-[4.6rem]">
+              I build the layers <span className="lit">your product runs on.</span>
             </h1>
-            <p className="max-w-2xl text-lg text-muted md:text-xl">
+            <p className="max-w-xl text-lg text-muted md:text-xl">
               I&apos;m {site.name}. For almost seven years I have built and led Laravel, React and Next.js platforms,
-              and run them on Docker, AWS and CI/CD.
+              from the data model to Docker, AWS and CI/CD.
             </p>
             <div className="flex flex-wrap gap-3">
               <Button href="/contact" size="lg">Start a conversation</Button>
-              <Button href={site.github} variant="outline" size="lg">See my GitHub</Button>
+              <Button href="#work" variant="outline" size="lg">Explore the work</Button>
             </div>
           </div>
-          <ReadmeCard />
         </div>
+        <a href="#work" className="absolute bottom-8 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-xs text-muted md:flex">
+          <span className="scroll-cue" aria-hidden="true" />
+          Scroll to open the stack
+        </a>
       </section>
 
-      {/* Teams */}
-      <section aria-label="Teams I have built for" className="border-b border-line-muted">
-        <div className="wrap flex flex-wrap items-center gap-x-10 gap-y-3 py-8">
-          <p className="text-sm text-muted">Teams I have built for</p>
-          <ul className="flex flex-wrap gap-x-10 gap-y-3 text-lg font-semibold text-[#c9d1d9]">
-            {teams.map((t) => (
-              <li key={t}>{t}</li>
-            ))}
-          </ul>
+      {/* Stack marquee */}
+      <section aria-label="Stack" className="border-y border-line-muted bg-white/[0.02] py-6">
+        <div className="marquee font-display text-xl font-semibold text-muted md:text-2xl">
+          {[0, 1].map((copy) => (
+            <ul key={copy} className="marquee-track" aria-hidden={copy === 1 || undefined}>
+              {stack.map((s) => (
+                <li key={s} className="flex items-center gap-3">
+                  <span className="h-1.5 w-1.5 rounded-full bg-orange" aria-hidden="true" />
+                  {s}
+                </li>
+              ))}
+            </ul>
+          ))}
         </div>
       </section>
 
       {/* Figures */}
-      <section className="wrap py-16 md:py-20">
-        <h2 className="max-w-3xl text-3xl font-semibold leading-tight tracking-[-0.025em] md:text-5xl">
+      <section className="wrap rise py-20 md:py-28">
+        <h2 className="max-w-3xl font-display text-3xl font-semibold leading-tight tracking-[-0.03em] md:text-5xl">
           Platforms for real users, <span className="text-muted">built to stay fast as they grow.</span>
         </h2>
-        <dl className="mt-10 grid gap-6 sm:grid-cols-3">
+        <dl className="mt-12 grid gap-4 sm:grid-cols-3">
           {figures.map(({ value, label }) => (
-            <div key={label} className="flex flex-col-reverse justify-end border-l-2 border-blue pl-5">
-              <dt className="mt-1 text-muted">{label}</dt>
-              <dd className="text-4xl font-semibold tracking-[-0.03em] md:text-5xl">{value}</dd>
+            <div key={label} className="glass flex flex-col-reverse justify-end p-6">
+              <dt className="mt-2 text-muted">{label}</dt>
+              <dd className="lit font-display text-5xl font-semibold tracking-[-0.04em]">{value}</dd>
             </div>
           ))}
         </dl>
       </section>
 
-      {/* Pinned repositories */}
-      <section className="wrap pb-16 md:pb-20">
-        <div className="mb-4 flex items-baseline justify-between gap-4">
-          <h2 className="text-xl font-semibold">Pinned</h2>
-          <a href={`${site.github}?tab=repositories`} target="_blank" rel="noreferrer" className="text-sm text-link hover:underline">
-            All repositories
-          </a>
+      {/* Selected work */}
+      <section id="work" className="wrap rise pb-20 md:pb-28">
+        <SectionTitle kicker="Selected work" title="Platforms I have built and led" link={{ href: "/experience", label: "Full experience" }} />
+        <div className="grid gap-5 md:grid-cols-3">
+          {work.map((w) => (
+            <TiltCard key={w.title} className="flex flex-col gap-4 p-7">
+              <p className="pop text-xs text-muted">{w.meta}</p>
+              <h3 className="pop font-display text-2xl font-semibold tracking-[-0.02em]">
+                {w.href ? <a href={w.href} target="_blank" rel="noreferrer" className="hover:text-cyan">{w.title}</a> : w.title}
+              </h3>
+              <p className="text-muted">{w.body}</p>
+              <ul className="mt-auto flex flex-wrap gap-1.5 pt-2">
+                {w.stack.map((s) => (
+                  <li key={s} className="label topic">{s}</li>
+                ))}
+              </ul>
+            </TiltCard>
+          ))}
         </div>
-        <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      </section>
+
+      {/* Open source */}
+      <section className="wrap rise pb-20 md:pb-28">
+        <SectionTitle kicker="Open source" title="Things I build in the open" />
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {pinnedRepos.map((r) => (
             <li key={r.name} className="min-w-0">
-              <a href={`${site.github}/${r.name}`} target="_blank" rel="noreferrer" className="box flex h-full flex-col gap-2 p-4">
-                <div className="flex items-center gap-2">
-                  <BookMarked className="h-4 w-4 flex-none text-muted" aria-hidden="true" />
-                  <span className="truncate font-semibold text-link">{r.name}</span>
-                  <span className="label ml-auto flex-none">Public</span>
-                </div>
-                <p className="text-sm text-muted">{r.description}</p>
-                <p className="mt-auto flex items-center gap-4 pt-2 text-xs text-muted">
-                  <span className="flex items-center gap-1.5">
-                    <span className="lang-dot" style={{ background: languageColors[r.language] }} aria-hidden="true" />
-                    {r.language}
+              <TiltCard className="p-0">
+                <a href={`${site.github}/${r.name}`} target="_blank" rel="noreferrer" className="flex h-full flex-col gap-2 p-5">
+                  <span className="flex items-center gap-2 font-semibold">
+                    <BookMarked className="h-4 w-4 flex-none text-muted" aria-hidden="true" />
+                    <span className="truncate">{r.name}</span>
                   </span>
-                  {r.stars > 0 && (
-                    <span className="flex items-center gap-1"><Star className="h-3.5 w-3.5" aria-hidden="true" />{r.stars}</span>
-                  )}
-                </p>
-              </a>
+                  <span className="text-sm text-muted">{r.description}</span>
+                  <span className="mt-auto flex items-center gap-4 pt-2 text-xs text-muted">
+                    <span className="flex items-center gap-1.5">
+                      <span className="h-2.5 w-2.5 rounded-full" style={{ background: languageColors[r.language] }} aria-hidden="true" />
+                      {r.language}
+                    </span>
+                    {r.stars > 0 && (
+                      <span className="flex items-center gap-1"><Star className="h-3.5 w-3.5" aria-hidden="true" />{r.stars}</span>
+                    )}
+                  </span>
+                </a>
+              </TiltCard>
             </li>
           ))}
         </ul>
       </section>
 
-      {/* Experience as a commit history, and the latest posts */}
-      <section className="border-y border-line-muted bg-inset">
-        <div className="wrap grid gap-12 py-16 md:py-20 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-          <div className="min-w-0">
-            <div className="mb-6 flex items-baseline justify-between gap-4">
-              <h2 className="text-3xl font-semibold tracking-[-0.025em]">Experience</h2>
-              <Link href="/experience" className="text-sm text-link hover:underline">Full history</Link>
-            </div>
-            <ol className="relative ml-2 border-l-2 border-line-muted">
-              {experiences.filter((e) => e.kind !== "Education").slice(0, 5).map((j) => (
-                <li key={`${j.period}-${j.org}`} className="relative pb-7 pl-7 last:pb-0">
-                  <span className="absolute -left-[11px] top-0.5 grid h-5 w-5 place-items-center rounded-full bg-inset text-muted" aria-hidden="true">
-                    <GitCommitHorizontal className="h-4 w-4" />
-                  </span>
-                  <p className="text-xs text-muted">{j.period}</p>
-                  <p className="mt-0.5 font-semibold">
-                    {j.role} <span className="font-normal text-muted">at {j.org}</span>
-                  </p>
-                  <p className="mt-1 text-sm text-muted">{j.points[0]}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-
-          {posts.length > 0 && (
-            <div className="min-w-0">
-              <div className="mb-6 flex items-baseline justify-between gap-4">
-                <h2 className="text-3xl font-semibold tracking-[-0.025em]">Writing</h2>
-                <Link href="/blog" className="text-sm text-link hover:underline">All posts</Link>
-              </div>
-              <div className="box overflow-hidden">
-                <div className="box-header text-sm font-semibold">
-                  <CircleDot className="h-4 w-4 text-green-fg" aria-hidden="true" />
-                  {posts.length} latest posts
-                </div>
-                {posts.map((p) => (
-                  <Link key={p.slug} href={`/blog/${p.slug}`} className="box-row block">
-                    <p className="font-semibold leading-snug hover:text-link">{p.title}</p>
-                    <p className="mt-1 text-xs text-muted">
-                      <time dateTime={p.date}>{formatDate(p.date)}</time> · {p.readingMinutes} min read
-                    </p>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          )}
+      {/* Experience and writing */}
+      <section className="wrap rise grid gap-12 pb-20 md:pb-28 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+        <div className="min-w-0">
+          <SectionTitle kicker="Experience" title="Where I have built" link={{ href: "/experience", label: "Full history" }} />
+          <ol className="relative ml-1.5 border-l border-line">
+            {jobs.map((j, i) => (
+              <li key={`${j.period}-${j.org}`} className="relative pb-8 pl-7 last:pb-0">
+                <span
+                  className={`absolute -left-[5px] top-1.5 h-2.5 w-2.5 rounded-full ${i === 0 ? "bg-cyan shadow-[0_0_12px_rgba(94,234,212,0.9)]" : "bg-line"}`}
+                  aria-hidden="true"
+                />
+                <p className="text-xs text-muted">{j.period}</p>
+                <p className="mt-1 font-display text-lg font-semibold">
+                  {j.role} <span className="font-sans text-base font-normal text-muted">at {j.org}</span>
+                </p>
+                <p className="mt-1 text-sm text-muted">{j.points[0]}</p>
+              </li>
+            ))}
+          </ol>
         </div>
+
+        {posts.length > 0 && (
+          <div className="min-w-0">
+            <SectionTitle kicker="Writing" title="Latest posts" link={{ href: "/blog", label: "All posts" }} />
+            <div className="grid gap-3">
+              {posts.map((p) => (
+                <Link key={p.slug} href={`/blog/${p.slug}`} className="box block p-5">
+                  <p className="text-xs text-muted">
+                    <time dateTime={p.date}>{formatDate(p.date)}</time> · {p.readingMinutes} min read
+                  </p>
+                  <p className="mt-1.5 font-display font-semibold leading-snug">{p.title}</p>
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
       </section>
 
       {/* Closing call to action */}
-      <section className="relative isolate overflow-hidden">
+      <section className="relative isolate overflow-hidden border-t border-line-muted">
         <div className="hero-glow" aria-hidden="true" />
-        <div className="wrap relative flex flex-col items-center gap-6 py-20 text-center md:py-28">
-          <h2 className="max-w-3xl text-4xl font-semibold leading-[1.1] tracking-[-0.03em] md:text-6xl">
-            Have a platform to build?
+        <div className="wrap rise relative flex flex-col items-center gap-6 py-24 text-center md:py-32">
+          <h2 className="max-w-3xl font-display text-4xl font-semibold leading-[1.05] tracking-[-0.04em] md:text-7xl">
+            Let&apos;s build <span className="lit">the next layer.</span>
           </h2>
-          <p className="max-w-xl text-lg text-muted">
-            Full-stack web work, platform architecture, technical leadership and Flutter apps.
-          </p>
+          <p className="max-w-xl text-lg text-muted">Full-stack web work, platform architecture, technical leadership and Flutter apps.</p>
           <div className="flex flex-wrap justify-center gap-3">
             <Button href="/contact" size="lg">Get in touch</Button>
             <Button href={site.resume} variant="outline" size="lg">Read my résumé</Button>
